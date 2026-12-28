@@ -2,6 +2,8 @@ import { dirname, join } from "@tauri-apps/api/path";
 import { exists, mkdir, readDir, remove } from "@tauri-apps/plugin-fs";
 import { setPermissions, type PermissionChange } from "@xurxomf/tauri-plugin-xvelte";
 
+import type { ArchiveFile, DirectoryArchiveFormat } from "./archive-file.svelte.js";
+import { Symlink } from "./symlink.svelte.js";
 import { File } from "./file.svelte.js";
 
 /** Values required to construct a directory without resolving its parent path. */
@@ -12,12 +14,14 @@ export type DirectoryOptions = {
 	parent: Directory | null;
 };
 
-/** Files and child directories immediately contained by a directory. */
+/** Entries immediately contained by a directory. */
 export type DirectoryContents = {
 	/** File models in the directory. */
 	files: File[];
 	/** Child directory models in the directory. */
 	directories: Directory[];
+	/** Symbolic links in the directory, including links with missing targets. */
+	symlinks: Symlink[];
 };
 
 /** Creates a contextual standard error while preserving the original failure. */
@@ -129,28 +133,30 @@ export class Directory {
 		}
 	}
 
-	/**
-	 * Reads the directory's immediate children as file and directory models.
-	 * @returns Separate arrays of files and directories.
-	 */
+	/** Lists the immediate child files, directories and symbolic links. */
 	async getContents(): Promise<DirectoryContents> {
+		const contents: DirectoryContents = { files: [], directories: [], symlinks: [] };
 		try {
-			if (!(await exists(this.path))) return { files: [], directories: [] };
-
-			const files: File[] = [];
-			const directories: Directory[] = [];
+			if (!(await exists(this.path))) return contents;
 
 			for (const entry of await readDir(this.path)) {
 				const path = await this.join(entry.name);
 
-				if (entry.isDirectory) directories.push(await Directory.create(path));
-				else files.push(new File({ path, directory: this }));
+				if (entry.isSymlink) contents.symlinks.push(new Symlink({ path, directory: this }));
+				else if (entry.isDirectory) contents.directories.push(new Directory({ path, parent: this }));
+				else if (entry.isFile) contents.files.push(new File({ path, directory: this }));
 			}
 
-			return { files, directories };
+			return contents;
 		} catch (cause) {
 			throw directoryError("read", this.path, cause);
 		}
+	}
+
+	/** Archives this directory tree at a new destination outside the source directory. */
+	async compress(destination: string, format: DirectoryArchiveFormat): Promise<ArchiveFile> {
+		const { ArchiveFile } = await import("./archive-file.svelte.js");
+		return ArchiveFile.pack(destination, format, [{ path: this.path }]);
 	}
 
 	/** Deletes the directory and all of its contents when it exists. */

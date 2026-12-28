@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Directory, File } from "@xurxomf/xvelte-tauri/classes/file-system";
+	import { Directory, File, TextFile } from "@xurxomf/xvelte-tauri/classes/file-system";
 	import { IsTauri } from "@xurxomf/xvelte-tauri/hooks/is-tauri";
 	import { IsTauri as RootIsTauri } from "@xurxomf/xvelte-tauri";
 
 	const runtime = new IsTauri();
 	const directory = new Directory({ path: "example", parent: null });
-	const file = new File({ path: "example/note.txt", directory });
+	const file = TextFile.from(new File({ path: "example/note.txt", directory }));
 </script>
 
 <h1>xvelte-tauri consumer</h1>

@@ -25,7 +25,7 @@ The desktop smoke test opens a real webview and exercises file I/O and archive I
 
 ## API
 
-- [File and Directory](skills/xvelte-tauri/references/classes/file-system/file-system.md)
+- [Files, directories, links and archives](skills/xvelte-tauri/references/classes/file-system/file-system.md)
 - [IsTauri](skills/xvelte-tauri/references/hooks/is-tauri.md)
 
 In an application with the package installed, run `npx xvelte-tauri skill install` to activate the references for Codex and Claude.

@@ -8,25 +8,103 @@
 		"fs:allow-exists",
 		"fs:allow-mkdir",
 		"fs:allow-open",
+		"fs:allow-read",
 		"fs:allow-read-dir",
 		"fs:allow-read-text-file",
 		"fs:allow-write-text-file",
 		"fs:allow-remove",
-		{ "identifier": "fs:scope", "allow": ["$APPCACHE", "$APPCACHE/xvelte-tauri-example-*", "$APPCACHE/xvelte-tauri-example-*/**"] },
+		{
+			"identifier": "fs:scope",
+			"allow": [
+				"$APPCACHE",
+				"$APPCACHE/xvelte-tauri-example-*",
+				"$APPCACHE/xvelte-tauri-example-*/**",
+				"$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*",
+				"$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/**"
+			]
+		},
 		{
 			"identifier": "xvelte:allow-set-permissions",
-			"allow": [{ "path": "$APPCACHE/xvelte-tauri-example-*/note.json" }]
+			"allow": [
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source/note.json"
+				}
+			]
 		},
 		{
 			"identifier": "xvelte:allow-create-archive",
 			"allow": [
-				{ "path": "$APPCACHE/xvelte-tauri-example-*/note.json", "access": "read" },
-				{ "path": "$APPCACHE/xvelte-tauri-example-*/note.zip", "access": "write" }
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source/**",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/archive.tar",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source.zip",
+					"access": "write"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source.tar.gz",
+					"access": "write"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/archive.tar",
+					"access": "write"
+				}
 			]
 		},
 		{
 			"identifier": "xvelte:allow-list-archive",
-			"allow": [{ "path": "$APPCACHE/xvelte-tauri-example-*/note.zip", "access": "read" }]
+			"allow": [
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source.zip",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source.tar.gz",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/payload/**",
+					"access": "read"
+				}
+			]
+		},
+		{
+			"identifier": "xvelte:allow-extract-archive",
+			"allow": [
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/source.tar.gz",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/payload/**",
+					"access": "read"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/extracted",
+					"access": "write"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/extracted/**",
+					"access": "write"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/payload",
+					"access": "write"
+				},
+				{
+					"path": "$APPCACHE/xvelte-tauri-example-*/.xvelte-tauri-archive-*/payload/**",
+					"access": "write"
+				}
+			]
 		}
 	]
 }

@@ -1,7 +1,9 @@
 import { dirname } from "@tauri-apps/api/path";
-import { exists, open, readTextFile, remove, writeTextFile } from "@tauri-apps/plugin-fs";
+import { exists, open, readFile, remove, writeFile } from "@tauri-apps/plugin-fs";
 import { setPermissions, type PermissionChange } from "@xurxomf/tauri-plugin-xvelte";
 
+import type { ArchiveFile } from "./archive-file.svelte.js";
+import { classifyFileSample, fileSampleSize, type FileKind } from "./file-kind.js";
 import { Directory } from "./directory.svelte.js";
 
 /** Values required to construct a filesystem file without resolving its parent path. */
@@ -57,6 +59,12 @@ export class File {
 		}
 	}
 
+	/** Adapts the same path and parent directory to this class. */
+	static from<T extends File>(this: new (options: FileOptions) => T, file: File): T {
+		if (file instanceof this) return file;
+		return new this({ path: file.path, directory: file.dir });
+	}
+
 	/** Ensures that the parent directory and file exist, creating either one when absent. */
 	async ensureExists(): Promise<void> {
 		try {
@@ -67,7 +75,7 @@ export class File {
 			const handle = await open(this.path, { write: true, create: true });
 			await handle.close();
 		} catch (cause) {
-			throw fileError("ensure", this.path, cause);
+			throw this.error("ensure", cause);
 		}
 	}
 
@@ -79,7 +87,7 @@ export class File {
 		try {
 			return await exists(this.path);
 		} catch (cause) {
-			throw fileError("check", this.path, cause);
+			throw this.error("check", cause);
 		}
 	}
 
@@ -90,7 +98,7 @@ export class File {
 
 			await remove(this.path);
 		} catch (cause) {
-			throw fileError("delete", this.path, cause);
+			throw this.error("delete", cause);
 		}
 	}
 
@@ -106,60 +114,57 @@ export class File {
 				permissions: typeof permissions === "number" ? { kind: "unixMode", mode: permissions } : permissions
 			});
 		} catch (cause) {
-			throw fileError("set permissions for", this.path, cause);
+			throw this.error("set permissions for", cause);
 		}
 	}
 
-	/**
-	 * Reads the complete file as UTF-8 text, creating an empty file first when absent.
-	 * @returns The file contents.
-	 */
-	async readText(): Promise<string> {
+	/** Reads all bytes from an existing file. */
+	async readBytes(): Promise<Uint8Array> {
 		try {
-			await this.ensureExists();
-
-			return await readTextFile(this.path);
+			return await readFile(this.path);
 		} catch (cause) {
-			throw fileError("read", this.path, cause);
+			throw this.error("read bytes from", cause);
 		}
 	}
 
-	/**
-	 * Replaces the file contents with UTF-8 text, creating the file and its parent directories when absent.
-	 * @param text - Complete text to write.
-	 */
-	async writeText(text: string): Promise<void> {
+	/** Replaces the file with the supplied bytes, creating its parent if needed. */
+	async writeBytes(bytes: Uint8Array): Promise<void> {
 		try {
-			await this.ensureExists();
-			await writeTextFile(this.path, text);
+			await this.dir.ensureExists();
+			await writeFile(this.path, bytes);
 		} catch (cause) {
-			throw fileError("write", this.path, cause);
+			throw this.error("write bytes to", cause);
 		}
 	}
 
-	/**
-	 * Parses the complete file as JSON. An empty file returns an empty object for compatibility with newly ensured files.
-	 * @returns The parsed JSON value.
-	 */
-	async readJSON<T>(): Promise<T> {
+	/** Classifies a bounded sample of an existing file. An inconclusive sample yields null. */
+	async detectKind(): Promise<FileKind | null> {
 		try {
-			const contents = await this.readText();
-
-			return contents.trim() === "" ? ({} as T) : (JSON.parse(contents) as T);
+			const handle = await open(this.path, { read: true });
+			try {
+				const sample = new Uint8Array(fileSampleSize);
+				let length = 0;
+				while (length < sample.length) {
+					const count = await handle.read(sample.subarray(length));
+					if (!count) break;
+					length += count;
+				}
+				return classifyFileSample(sample.subarray(0, length), this.path);
+			} finally {
+				await handle.close();
+			}
 		} catch (cause) {
-			throw fileError("read JSON from", this.path, cause);
+			throw this.error("detect the kind of", cause);
 		}
 	}
 
-	/**
-	 * Serializes a value as indented JSON and replaces the file contents.
-	 * @param data - JSON-compatible value to serialize.
-	 */
-	async writeJSON<T>(data: T): Promise<void> {
-		try {
-			await this.writeText(JSON.stringify(data, null, 4));
-		} catch (cause) {
-			throw fileError("write JSON to", this.path, cause);
-		}
+	/** Creates a GZIP file at a new destination. */
+	async compress(destination: string, format: "gz" = "gz"): Promise<ArchiveFile> {
+		const { ArchiveFile } = await import("./archive-file.svelte.js");
+		return ArchiveFile.pack(destination, format, [{ path: this.path }]);
+	}
+
+	protected error(action: string, cause: unknown): Error {
+		return fileError(action, this.path, cause);
 	}
 }
