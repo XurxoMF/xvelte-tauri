@@ -14,9 +14,10 @@ describe("filesystem permissions", () => {
 	});
 
 	it("translates numeric modes into the published plugin request", async () => {
-		vi.spyOn(file, "ensureExists").mockResolvedValue();
+		const ensure = vi.spyOn(file, "ensureExists").mockResolvedValue();
 		await file.setPermissions(0o600);
 		expect(setPermissions).toHaveBeenCalledWith({ path: file.path, permissions: { kind: "unixMode", mode: 0o600 } });
+		expect(setPermissions).toHaveBeenCalledAfter(ensure);
 	});
 
 	it("forwards Windows ACL requests", async () => {
@@ -24,5 +25,31 @@ describe("filesystem permissions", () => {
 		const permissions: PermissionChange = { kind: "windowsAcl", sid: "S-1-5-32-545", rights: ["read"] };
 		await directory.setPermissions(permissions);
 		expect(setPermissions).toHaveBeenCalledWith({ path: directory.path, permissions });
+	});
+
+	it("skips the native command if the file cannot be ensured", async () => {
+		const cause = new Error("Cannot create file");
+		vi.spyOn(file, "ensureExists").mockRejectedValue(cause);
+
+		await expect(file.setPermissions(0o600)).rejects.toMatchObject({
+			message: `Failed to set permissions for file "${file.path}".`,
+			cause
+		});
+		expect(setPermissions).not.toHaveBeenCalled();
+	});
+
+	it("preserves errors returned by the native permissions command", async () => {
+		const cause = new Error("Permission denied");
+		vi.spyOn(directory, "ensureExists").mockResolvedValue();
+		vi.mocked(setPermissions).mockRejectedValueOnce(cause);
+
+		await expect(directory.setPermissions(0o700)).rejects.toMatchObject({
+			message: `Failed to set permissions for directory "${directory.path}".`,
+			cause
+		});
+		expect(setPermissions).toHaveBeenCalledExactlyOnceWith({
+			path: directory.path,
+			permissions: { kind: "unixMode", mode: 0o700 }
+		});
 	});
 });
