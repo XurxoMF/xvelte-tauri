@@ -32,7 +32,7 @@ function installSkill(agent = "both") {
 		const link = relative(directory, packageSkill).replaceAll("\\", "/");
 		writeFileSync(
 			target,
-			`---\nname: xvelte-tauri\ndescription: Use Svelte utilities in Tauri with the installed xvelte-tauri npm package.\n---\n\n${marker}\n\nRead [the installed xvelte-tauri skill](${link}) and follow its instructions. Resolve its references relative to the installed skill directory. It always tracks the installed package version.\n`
+			`---\nname: xvelte-tauri\ndescription: Use the installed xvelte-tauri npm package in SvelteKit apps that run in Tauri.\n---\n\n${marker}\n\nRead [the installed xvelte-tauri skill](${link}) and follow its instructions. Resolve its references relative to the installed skill directory. It always tracks the installed package version.\n`
 		);
 		console.log(`Activated xvelte-tauri skill at ${target}`);
 	}
