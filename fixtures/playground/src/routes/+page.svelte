@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { categories, pages } from "../lib/examples.js";
 
-	if (import.meta.env.VITE_XVELTE_TAURI_SMOKE === "1") {
-		void runDesktopSmoke();
+	const smokeMode = import.meta.env.VITE_XVELTE_TAURI_SMOKE;
+	if (smokeMode === "1" || smokeMode === "mobile") {
+		void runNativeSmoke();
 	}
 
-	async function runDesktopSmoke() {
+	async function runNativeSmoke() {
 		const { emit } = await import("@tauri-apps/api/event");
 		try {
 			const [{ IsTauri }, { runFileSystemExample }] = await Promise.all([
@@ -13,7 +14,7 @@
 				import("../lib/file-system-example.js")
 			]);
 			if (!new IsTauri().current) throw new Error("Expected to run inside a Tauri webview.");
-			await runFileSystemExample();
+			await runFileSystemExample({ checkMobilePermissions: smokeMode === "mobile" });
 			await emit("xvelte-tauri-smoke-result", null);
 		} catch (error) {
 			const cause = error instanceof Error ? error.cause : undefined;

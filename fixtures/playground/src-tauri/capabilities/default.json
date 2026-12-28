@@ -14,6 +14,10 @@
 		"fs:allow-remove",
 		{ "identifier": "fs:scope", "allow": ["$APPCACHE", "$APPCACHE/xvelte-tauri-example-*", "$APPCACHE/xvelte-tauri-example-*/**"] },
 		{
+			"identifier": "xvelte:allow-set-permissions",
+			"allow": [{ "path": "$APPCACHE/xvelte-tauri-example-*/note.json" }]
+		},
+		{
 			"identifier": "xvelte:allow-create-archive",
 			"allow": [
 				{ "path": "$APPCACHE/xvelte-tauri-example-*/note.json", "access": "read" },

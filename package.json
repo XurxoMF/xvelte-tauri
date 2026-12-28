@@ -47,6 +47,7 @@
 		"test:coverage": "vitest run --coverage",
 		"test:browser": "bun scripts/browser-smoke.ts",
 		"test:tauri": "bun scripts/native-smoke.ts",
+		"test:tauri:mobile": "bun scripts/mobile-smoke.ts",
 		"tauri": "bun run --cwd fixtures/playground tauri",
 		"test:cli": "bun scripts/cli-smoke.ts"
 	},

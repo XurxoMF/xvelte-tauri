@@ -34,7 +34,7 @@ try {
 		await page.reload();
 		await page.getByRole("heading", { name: "is-tauri", exact: true }).waitFor();
 		await page.getByRole("link", { name: "file-system", exact: true }).first().click();
-		await page.getByText("Open the desktop playground to run the filesystem example.").waitFor();
+		await page.getByText("Open the Tauri playground to run the filesystem example.").waitFor();
 	} finally {
 		await browser.close();
 	}
