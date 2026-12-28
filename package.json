@@ -2,7 +2,7 @@
 	"name": "@xurxomf/xvelte-tauri",
 	"version": "0.1.0",
 	"type": "module",
-	"description": "Svelte utilities for Tauri applications",
+	"description": "Utilities for Tauri apps built with xvelte",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
