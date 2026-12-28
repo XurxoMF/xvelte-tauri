@@ -24,13 +24,13 @@ try {
 		const page = await browser.newPage();
 		await page.goto(consumer.url.href);
 		await page.getByRole("heading", { name: "xvelte-tauri consumer" }).waitFor();
-		await page.getByText("Runtime: web", { exact: true }).waitFor();
-		await page.getByText("Root export: web", { exact: true }).waitFor();
+		await page.getByText("Is Tauri: false", { exact: true }).waitFor();
+		await page.getByText("Root export: false", { exact: true }).waitFor();
 
 		await page.goto(playground.url.href);
 		await page.getByRole("link", { name: "is-tauri", exact: true }).first().click();
 		await page.getByRole("heading", { name: "is-tauri", exact: true }).waitFor();
-		await page.getByText("Runtime: web", { exact: true }).waitFor();
+		await page.getByText("Is Tauri: false", { exact: true }).waitFor();
 		await page.reload();
 		await page.getByRole("heading", { name: "is-tauri", exact: true }).waitFor();
 		await page.getByRole("link", { name: "file-system", exact: true }).first().click();

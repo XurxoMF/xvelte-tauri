@@ -4,4 +4,4 @@
 	const runtime = new IsTauri();
 </script>
 
-<p>Runtime: <code>{runtime.current}</code></p>
+<p>Is Tauri: <code>{runtime.current}</code></p>

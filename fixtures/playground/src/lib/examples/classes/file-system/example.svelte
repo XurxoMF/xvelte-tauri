@@ -18,7 +18,7 @@
 	}
 </script>
 
-{#if runtime.current === "tauri"}
+{#if runtime.current}
 	<button type="button" class="rounded-md border bg-card px-3 py-1.5 text-sm" disabled={running} onclick={run}>Run filesystem example</button>
 	<p class="mt-2 text-sm" role="status">{result}</p>
 {:else}

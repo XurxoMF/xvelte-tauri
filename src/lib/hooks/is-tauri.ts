@@ -1,12 +1,12 @@
 import { isTauri as isTauriWebview } from "@tauri-apps/api/core";
 
-/** Identifies the current environment for runtime names and explicit equality checks. */
+/** Detects whether the current runtime is a Tauri webview. */
 export class IsTauri {
-	/** `"tauri"` inside a Tauri webview, otherwise `"web"`, including on the server. */
-	readonly current: "tauri" | "web";
+	/** True inside a Tauri webview and false in other environments. */
+	readonly current: boolean;
 
 	/** Creates an SSR-safe snapshot of the current runtime. */
 	constructor() {
-		this.current = typeof window !== "undefined" && isTauriWebview() ? "tauri" : "web";
+		this.current = typeof window !== "undefined" && isTauriWebview();
 	}
 }

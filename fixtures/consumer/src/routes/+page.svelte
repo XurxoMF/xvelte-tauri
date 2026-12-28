@@ -9,6 +9,6 @@
 </script>
 
 <h1>xvelte-tauri consumer</h1>
-<p>Runtime: {runtime.current}</p>
+<p>Is Tauri: {runtime.current}</p>
 <p>{file.path} ({file.dir.path})</p>
 <p>Root export: {new RootIsTauri().current}</p>

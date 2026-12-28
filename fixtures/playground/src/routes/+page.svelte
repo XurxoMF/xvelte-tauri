@@ -12,7 +12,7 @@
 				import("$xvelteTauri/hooks/is-tauri.js"),
 				import("../lib/file-system-example.js")
 			]);
-			if (new IsTauri().current !== "tauri") throw new Error("Expected to run inside a Tauri webview.");
+			if (!new IsTauri().current) throw new Error("Expected to run inside a Tauri webview.");
 			await runFileSystemExample();
 			await emit("xvelte-tauri-smoke-result", null);
 		} catch (error) {
