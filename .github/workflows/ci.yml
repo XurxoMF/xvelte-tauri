@@ -130,9 +130,13 @@ jobs:
           targets: aarch64-linux-android,x86_64-linux-android
       - run: bun install --frozen-lockfile
       - name: Install Android SDK and NDK
-        run: |
-          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" "ndk;$NDK_VERSION"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+        uses: android-actions/setup-android@v4
+        with:
+          packages: >-
+            platform-tools platforms;android-36 platforms;android-37.0
+            build-tools;36.0.0 ndk;${{ env.NDK_VERSION }}
+      - name: Set NDK_HOME
+        run: echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
       - name: Build the Android playground
         env:
           VITE_XVELTE_TAURI_SMOKE: mobile
