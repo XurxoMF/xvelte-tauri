@@ -1,0 +1,143 @@
+name: Package CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version to stage (must match package.json)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run pack
+      - run: bun run audit
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xvelte-tauri-package
+          path: build/xvelte-tauri.tgz
+
+  web:
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        manager: [bun, npm, pnpm]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: xvelte-tauri-package
+          path: build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
+        if: matrix.manager == 'pnpm'
+        with:
+          version: 10
+      # The fixture consumes a newly generated tarball with a new integrity hash on each run.
+      - run: bun install --force
+        if: matrix.manager == 'bun'
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} install
+        if: matrix.manager != 'bun'
+        working-directory: fixtures/consumer
+      - run: bun run test:cli
+      - run: ${{ matrix.manager }} run check
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run build:spa
+        working-directory: fixtures/consumer
+      - name: Run Chromium smoke test
+        if: matrix.manager == 'bun'
+        run: |
+          bun install --frozen-lockfile
+          bun run playwright-core install --with-deps chromium --only-shell
+          bun run build:playground
+          bun run test:browser
+
+  desktop:
+    name: Tauri (${{ matrix.platform }})
+    needs: package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux
+            os: ubuntu-latest
+          - platform: Windows
+            os: windows-latest
+          - platform: macOS
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev xvfb xauth
+      - run: bun install --frozen-lockfile
+      - run: cargo fmt --check --manifest-path fixtures/playground/src-tauri/Cargo.toml
+      - run: xvfb-run -a bun run test:tauri
+        if: runner.os == 'Linux'
+      - run: bun run test:tauri
+        if: runner.os != 'Linux'
+
+  publish:
+    name: Stage tested tarball on npm
+    needs: [package, web, desktop]
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: xvelte-tauri-package
+          path: build
+      - uses: actions/setup-node@v7
+        with:
+          # Node 24.18.0 bundles npm 11.16.0, which supports staged publishing.
+          node-version: "^24.18.0"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify the requested version against the tested tarball
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          tar -xOzf build/xvelte-tauri.tgz package/package.json | node -e '
+            const { name, version } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            if (name !== "@xurxomf/xvelte-tauri" || version !== process.env.RELEASE_VERSION) {
+              throw new Error(`Expected @xurxomf/xvelte-tauri@${process.env.RELEASE_VERSION}, got ${name}@${version}`);
+            }
+          '
+      - name: Submit tarball for approval on npm
+        run: npm stage publish ./build/xvelte-tauri.tgz

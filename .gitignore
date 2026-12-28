@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+/coverage/
+.svelte-kit/
+*.tgz
+.env*
+*.log
+target/
+**/src-tauri/gen/
+fixtures/consumer/package-lock.json
+fixtures/consumer/pnpm-lock.yaml

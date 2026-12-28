@@ -1,0 +1,28 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "Grants the main window access to the playground cache example.",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"fs:allow-exists",
+		"fs:allow-mkdir",
+		"fs:allow-open",
+		"fs:allow-read-dir",
+		"fs:allow-read-text-file",
+		"fs:allow-write-text-file",
+		"fs:allow-remove",
+		{ "identifier": "fs:scope", "allow": ["$APPCACHE", "$APPCACHE/xvelte-tauri-example-*", "$APPCACHE/xvelte-tauri-example-*/**"] },
+		{
+			"identifier": "xvelte:allow-create-archive",
+			"allow": [
+				{ "path": "$APPCACHE/xvelte-tauri-example-*/note.json", "access": "read" },
+				{ "path": "$APPCACHE/xvelte-tauri-example-*/note.zip", "access": "write" }
+			]
+		},
+		{
+			"identifier": "xvelte:allow-list-archive",
+			"allow": [{ "path": "$APPCACHE/xvelte-tauri-example-*/note.zip", "access": "read" }]
+		}
+	]
+}

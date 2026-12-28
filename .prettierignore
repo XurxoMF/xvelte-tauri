@@ -1,0 +1,10 @@
+node_modules/
+dist/
+**/build/
+**/.svelte-kit/
+**/bun.lock
+**/*.log
+**/*.tgz
+**/target/
+**/src-tauri/gen/
+tauri-xvelte-fragments/

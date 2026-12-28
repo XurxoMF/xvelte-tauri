@@ -1,0 +1,94 @@
+{
+	"name": "@xurxomf/xvelte-tauri",
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Svelte utilities for Tauri applications",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/XurxoMF/xvelte-tauri.git"
+	},
+	"files": [
+		"dist",
+		"skills",
+		"bin",
+		"README.md",
+		"LICENSE"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"svelte": "./dist/src/index.js",
+			"default": "./dist/src/index.js"
+		},
+		"./classes/file-system": {
+			"types": "./dist/types/classes/file-system/index.d.ts",
+			"svelte": "./dist/src/classes/file-system/index.js",
+			"default": "./dist/src/classes/file-system/index.js"
+		},
+		"./hooks/is-tauri": {
+			"types": "./dist/types/hooks/is-tauri.d.ts",
+			"svelte": "./dist/src/hooks/is-tauri.js",
+			"default": "./dist/src/hooks/is-tauri.js"
+		},
+		"./skill/*": "./skills/xvelte-tauri/*"
+	},
+	"scripts": {
+		"dev": "vite dev fixtures/playground",
+		"build": "svelte-package",
+		"build:playground": "vite build fixtures/playground",
+		"check": "svelte-check --config svelte.config.js --tsconfig tsconfig.json && bun run --cwd fixtures/playground check && tsc --project scripts/tsconfig.json",
+		"lint": "prettier --check src skills scripts fixtures tests README.md AGENTS.md package.json bin eslint.config.js vitest.config.ts .github/workflows && eslint src bin scripts tests vitest.config.ts",
+		"format": "prettier --write src skills scripts fixtures tests README.md AGENTS.md package.json bin eslint.config.js vitest.config.ts .github/workflows",
+		"pack": "bun run build && mkdir -p build && bun pm pack --filename build/xvelte-tauri.tgz --quiet",
+		"audit": "bun scripts/audit-package.ts",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
+		"test:browser": "bun scripts/browser-smoke.ts",
+		"test:tauri": "bun scripts/native-smoke.ts",
+		"tauri": "bun run --cwd fixtures/playground tauri",
+		"test:cli": "bun scripts/cli-smoke.ts"
+	},
+	"dependencies": {
+		"@tauri-apps/api": "^2.13.0",
+		"@tauri-apps/plugin-fs": "^2.8.0",
+		"@xurxomf/tauri-plugin-xvelte": "0.1.0"
+	},
+	"peerDependencies": {
+		"svelte": "^5.61.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@fontsource-variable/inter": "^5.3.2",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/package": "^4.0.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/bun": "^1.5.0",
+		"@types/node": "^24.19.5",
+		"@vitest/coverage-v8": "^5.1.2",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.0",
+		"mode-watcher": "^1.1.0",
+		"playwright-core": "^1.66.1",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.76.0",
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2",
+		"@tauri-apps/cli": "^2.13.1",
+		"@xurxomf/xvelte": "0.2.0"
+	},
+	"bin": {
+		"xvelte-tauri": "./bin/xvelte-tauri.js"
+	}
+}
