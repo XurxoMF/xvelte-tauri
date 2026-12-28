@@ -1,6 +1,6 @@
 # xvelte-tauri
 
-Svelte 5 utilities for Tauri 2. Use `@xurxomf/xvelte` for shared UI and `tauri-plugin-xvelte` with `@xurxomf/tauri-plugin-xvelte` for native commands.
+Svelte 5 utilities for Tauri 2. Installing `@xurxomf/xvelte-tauri` also installs `@xurxomf/xvelte` for shared UI. Use `tauri-plugin-xvelte` with `@xurxomf/tauri-plugin-xvelte` for native commands.
 
 ## Development
 
